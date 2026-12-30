@@ -31,11 +31,12 @@ Every phase ends the same way: tests pass, the change is on `main`, and the new 
 ## Phase 1: Live site with logins
 
 - [x] Create the Next.js project with pinned versions, strict TypeScript and lint
-- [x] Page layout: skip link, header, visible focus, form fields, error summary, status label
+- [x] Page layout: skip link, header, visible focus, form fields, error summary
+- [ ] Status label (built with the first page that needs it, in phase 3)
 - [x] Keep all visible text in one file, ready for Bangla
 - [x] All tables and the first migration
 - [x] Seed script with demo accounts, centres and papers dated relative to today
-- [x] Login, logout, session, login limit, role and ownership checks
+- [x] Login, logout, session, login limit and role checks (ownership checks come with each feature)
 - [x] An empty home page for each role
 - [ ] Automatic deployment (waiting for Vercel and Neon)
 
