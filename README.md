@@ -2,7 +2,7 @@
 
 **A bridge to every exam.** PorikkhaSetu is a web app that helps blind and visually impaired students in Bangladesh get an approved exam scribe, and a standby, before exam day. It also tells any student whether they can realistically travel between two exams.
 
-> **Status: planning finished, app not built yet.** This repository currently holds the plan. Setup steps, the live link and test results will be added here as each part starts working. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md).
+> **Status: being built.** Working now: login for every role, access checks, the database with demo data, and the business rules with tests. Not built yet: the pages for timetables, nominations, the two-sided check, the roster and the calculator. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md).
 
 | | |
 |---|---|
@@ -38,7 +38,7 @@ A national scribe policy published in December 2025 lets a student have two appr
 
 ## Demo logins
 
-All accounts are made up. They will work once the app is live, with no sign-up.
+All accounts are made up. No sign-up is needed. The login page also has a one-click button for each.
 
 | Role | Email | Password |
 |---|---|---|
@@ -52,6 +52,42 @@ All accounts are made up. They will work once the app is live, with no sign-up.
 ## Tech stack
 
 Next.js, TypeScript, PostgreSQL (Neon), Drizzle ORM and Tailwind CSS, hosted on Vercel and tested with Vitest and Playwright. The reasons and exact versions are in [docs/TECH_STACK.md](docs/TECH_STACK.md).
+
+## Run it on your computer
+
+You need Node.js 22 or newer and a PostgreSQL database (a local one, or a free one from Neon).
+
+```text
+git clone https://github.com/iffat1187/PorikkhaShetu.git
+cd PorikkhaShetu
+npm ci
+```
+
+Copy `.env.example` to `.env` and fill in the values. Then:
+
+```text
+npm run db:setup     creates the tables and adds demo data
+npm run dev          opens the app at http://localhost:3000
+```
+
+`npm run db:reset` replaces all data with fresh demo data.
+
+## Run the tests
+
+```text
+npm test                          rule and access tests, no database needed
+npm run lint
+npm run typecheck
+```
+
+The browser tests need a built app and a database:
+
+```text
+npx playwright install chromium
+npm run db:reset
+npm run build
+npx playwright test
+```
 
 ## Documents
 
@@ -83,7 +119,7 @@ Next.js, TypeScript, PostgreSQL (Neon), Drizzle ORM and Tailwind CSS, hosted on 
 
 | Tool | What it contributed so far |
 |---|---|
-| Claude (Anthropic) | Helped develop the idea and the project brief, and drafted this README and the planning documents from that brief. It is also planned to write application code, which the team will review. |
+| Claude (Anthropic) | Helped develop the idea and the project brief, and drafted this README and the planning documents from that brief. It is also writing the application code and tests, which the team reviews. |
 | ChatGPT (OpenAI) | One of the two AI tools in the team's build budget. The team will record here what it is used for. |
 
 The libraries we plan to use, with versions and licences, are listed in [docs/TECH_STACK.md](docs/TECH_STACK.md). This section will be updated as the app is built.

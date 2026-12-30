@@ -42,7 +42,9 @@ Exact versions will be pinned in `package.json` and `package-lock.json`.
 | eslint | 9.39.5 | MIT |
 | tsx | 4.23.18 | MIT |
 
-**Checked on 31 December 2026:** we installed these together in an empty throwaway project on Node 22. A small page built, a database migration and transaction test passed, and the linter ran. The browser tests and Vercel deployment have not been tried yet.
+The font is **Hind Siliguri** (SIL Open Font License 1.1), downloaded at build time and served from our own site.
+
+**Checked on 31 December 2026:** we installed these together in an empty throwaway project on Node 22. A small page built, a database migration and transaction test passed, and the linter ran. Login and browser tests have since passed on a local Postgres database. The Vercel deployment has not been tried yet.
 
 Things to know:
 
@@ -74,7 +76,8 @@ src/
   db/             schema, connection, seed
   i18n/           all visible text, so Bangla can be added later
 drizzle/          database migrations
-tests/            rule, access and browser tests
+scripts/          database setup
+tests/            access and browser tests (rule tests sit beside the rules)
 docs/             these documents
 ```
 

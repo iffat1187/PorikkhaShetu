@@ -30,13 +30,14 @@ Every phase ends the same way: tests pass, the change is on `main`, and the new 
 
 ## Phase 1: Live site with logins
 
-- [ ] Create the Next.js project with pinned versions, strict TypeScript and lint
-- [ ] Page layout: skip link, header, visible focus, form fields, error summary, status label
-- [ ] Keep all visible text in one file, ready for Bangla
-- [ ] All tables and the first migration
-- [ ] Seed script with demo accounts, centres and papers dated relative to today
-- [ ] Login, logout, session, login limit, role and ownership checks
-- [ ] An empty home page for each role, and automatic deployment
+- [x] Create the Next.js project with pinned versions, strict TypeScript and lint
+- [x] Page layout: skip link, header, visible focus, form fields, error summary, status label
+- [x] Keep all visible text in one file, ready for Bangla
+- [x] All tables and the first migration
+- [x] Seed script with demo accounts, centres and papers dated relative to today
+- [x] Login, logout, session, login limit, role and ownership checks
+- [x] An empty home page for each role
+- [ ] Automatic deployment (waiting for Vercel and Neon)
 
 **Done when:** all six demo accounts log in on the live site, and a scribe who opens `/officer` is refused.
 
@@ -44,11 +45,11 @@ Every phase ends the same way: tests pass, the change is on `main`, and the new 
 
 No pages in this phase. Each rule is a small function with tests written alongside it.
 
-- [ ] Attendance window and clash (T7)
-- [ ] Two-sided check: compare, reopen, confirm, clear (T1, T2, T4, T12)
-- [ ] Paper status with next steps (T9, T11)
-- [ ] Journey result (T8)
-- [ ] Eligibility flag and default extra time (T13)
+- [x] Attendance window and clash (T7)
+- [x] Two-sided check: compare, reopen, confirm, clear (T1, T2, T4, T12)
+- [x] Paper status with next steps (T9, T11)
+- [x] Journey result (T8)
+- [x] Eligibility flag and default extra time (T13)
 
 **Done when:** every rule test passes with one command.
 
