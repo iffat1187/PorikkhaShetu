@@ -60,7 +60,11 @@ Next.js, TypeScript, PostgreSQL (Neon), Drizzle ORM and Tailwind CSS, hosted on 
 | [Product requirements (PRD)](docs/PRD.md) | Who is this for, what are we building and why |
 | [Software requirements (SRS)](docs/SRS.md) | Exactly how it must behave: rules, data, access, tests |
 | [Tech stack](docs/TECH_STACK.md) | What we build with and why |
+| [Database](docs/DATABASE.md) | Tables, rules the database enforces, demo data |
+| [Security](docs/SECURITY.md) | What we protect, how, and what is not covered |
+| [Design](docs/DESIGN.md) | Colours, type, wording and accessibility rules |
 | [Implementation plan](docs/IMPLEMENTATION_PLAN.md) | What gets built when, and what to cut if time runs short |
+| [CLAUDE.md](CLAUDE.md) | Working rules for the AI assistant that helps write the code |
 
 ## Simulated parts
 

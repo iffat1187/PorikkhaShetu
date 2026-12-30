@@ -72,7 +72,7 @@ This document says exactly how the app must behave. The reasons are in the [PRD]
 |---|---|
 | FR-5.1 | The student and the scribe must each answer five items: date, start time, centre, room and meeting point. |
 | FR-5.2 | Centre and meeting point must be chosen from lists, so spelling never causes a mismatch. |
-| FR-5.3 | The other side's answers must not be sent to the browser in any form until both sides have submitted. |
+| FR-5.3 | The other side's answers must not be sent to the browser in any form until both sides have submitted. **[Added]** After a mismatch the item is named, but the other person's value is still not shown, so people check their exam papers and do not simply copy each other. |
 | FR-5.4 | Each differing item must be named in text for both sides, and only those items reopen. |
 | FR-5.5 | When every item matches, each side must confirm separately. |
 | FR-5.6 | A change after a match or confirmation must clear both confirmations. |
@@ -294,7 +294,7 @@ erDiagram
 | Centre | id, name, city, meetingPoints (id and name) |
 | Paper | id, studentId, subject, startsAt, endsAt, extraMinutes, centreId, room |
 | Nomination | id, paperId, scribeId, kind (MAIN, STANDBY), response (INVITED, ACCEPTED, DECLINED, WITHDRAWN), approval (PENDING, APPROVED, REJECTED), reason, decidedById, decidedAt, activatedAt |
-| Check | id, nominationId, version, state (OPEN, MISMATCH, MATCHED, CONFIRMED, CLOSED) |
+| Check | id, nominationId, version, state (OPEN, MISMATCH, MATCHED, CONFIRMED, CLOSED), reopenedFields, studentSubmittedAt, scribeSubmittedAt |
 | CheckAnswer | checkId, side (STUDENT, SCRIBE), field, value, submittedAt |
 | Confirmation | checkId, side, confirmedAt |
 | Arrival | id, nominationId, coordinatorId, idChecked, arrivedAt |
