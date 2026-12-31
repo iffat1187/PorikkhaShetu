@@ -13,7 +13,7 @@
 | Event | SEU CS Spark 2026 Hackathon, Round 1 |
 | Domain | B: SDG 10, Reduced Inequalities |
 | UN target | 10.2: inclusion of all, irrespective of disability or economic status |
-| Live app | Not deployed yet |
+| Live app | https://porikkhashetu.vercel.app |
 | Demo video | Not recorded yet |
 
 ## The problem
