@@ -1,0 +1,132 @@
+/** The words of the /docs page. Keep them true for the version that is live. */
+export const docs = {
+  title: "Documentation",
+  intro: "What PorikkhaSetu is, how to try it, what is real and what is not.",
+  contents: "On this page",
+  overview: {
+    title: "Overview",
+    body: [
+      "PorikkhaSetu helps blind and visually impaired students in Bangladesh get an approved exam scribe, and a standby, before exam day. It also tells any student whether they can realistically travel between two exams.",
+      "On 10 April 2025, seven visually impaired students in Chattogram handed in blank SSC Bangla First Paper answer sheets and later failed. Their scribes had been disqualified, and the families were told just before the exam. (TBS Graduates, 11 July 2025)",
+      "The main idea is the two-sided check. The student and the scribe answer the same five questions about the plan on their own screens. Neither sees the other's answers. Any difference is named, and nothing is confirmed until everything matches.",
+    ],
+    facts: [
+      ["Event", "SEU CS Spark 2026 Hackathon, Round 1"],
+      ["Domain", "B: SDG 10, Reduced Inequalities"],
+      ["UN target", "10.2: inclusion of all, irrespective of disability or economic status"],
+      ["Who it is for", "Students who need a scribe, their scribes, exam officers and centre coordinators"],
+    ],
+  },
+  features: {
+    title: "What works",
+    items: [
+      "Logins for five roles, each with its own pages and data",
+      "Student timetable, with extra time filled in automatically",
+      "Main and standby scribe for each paper, with class and timetable warnings",
+      "Scribe invitations with the full time commitment, and busy times",
+      "Two-sided check with hidden answers, named differences and double confirmation",
+      "Paper status in words: Ready, At risk or No scribe, with the next step",
+      "Officer decisions with a recorded reason",
+      "Absence reports and standby takeover",
+      "Coordinator list for the day, with identity check and arrival time",
+      "\"Can I make it?\" travel calculator, without login",
+      "Notifications inside the app",
+      "Admin page for centres, the class limit and resetting the demo",
+      "English and Bangla, with Bangla numerals",
+      "Budget and backup ideas in the travel calculator",
+      "Room and time check with pictures and numbers, for a student and the room supervisor",
+      "Officer lists: exams in the next seven days that are not Ready, papers with nobody nominated, and urgent cases when both scribes drop out",
+      "History of who did what on each paper, a dated record of each agreement, and a summary to print",
+      "Impact page with numbers counted from the demo data",
+      "A simulated message that tells a chosen person the student has arrived",
+    ],
+  },
+  logins: {
+    title: "Demo logins",
+    body: "Every account is made up. No sign-up is needed. The login page also has a one-click button for each account.",
+    email: "Email",
+    password: "Password",
+  },
+  story: {
+    title: "Try the main story",
+    items: [
+      "Log in as Scribe (main) and choose \"I cannot come\" for Bangla First Paper.",
+      "Log in as Student in a private window, open that paper and ask the standby to take over.",
+      "Log in as Scribe (standby) and answer the five questions with the start time 14:00. As the student, answer with 10:00.",
+      "Both people see \"Start time differs\". Correct it on both sides, then confirm on both sides. The paper reads Ready.",
+      "Log in as Centre coordinator and record the arrival.",
+    ],
+    note: "If somebody else has already changed the demo data, log in as Admin and choose \"Reset the demo\".",
+  },
+  setup: {
+    title: "Run it yourself",
+    body: "You need Node.js 22 or newer. The first way needs no database and no settings.",
+    commands: "git clone https://github.com/iffat1187/PorikkhaShetu.git\ncd PorikkhaShetu\nnpm ci\nnpm run dev:local",
+    after: "Then open http://localhost:3000. To use your own PostgreSQL database, copy .env.example to .env, fill in the values, and run npm run db:setup and npm run dev.",
+  },
+  tests: {
+    title: "Tests",
+    body: "The first command runs the rule, access and encryption tests without a database. The others run the browser tests, which need a built app and a database.",
+    commands: "npm test\n\nnpx playwright install chromium\nnpm run db:reset\nnpm run build\nnpx playwright test",
+  },
+  security: {
+    title: "Security and privacy",
+    items: [
+      "Passwords are stored as one-way hashes. Names, emails, schools and notes are encrypted before they are saved.",
+      "Every page and action checks the role, and whose data it is, on the server.",
+      "The two-sided check never sends one person's answers to the other person's browser.",
+      "The travel calculator runs in your browser. What you type stays there. Only the result, such as Safe or Risky, is counted.",
+    ],
+  },
+  simulated: {
+    title: "Simulated parts",
+    items: [
+      "Every person, centre, exam and travel time in the demo is made up.",
+      "Notifications appear only inside this app. Nothing is sent by SMS, phone or email. The arrival message is shown on the page and labelled as simulated.",
+      "In the check with pictures and numbers, the centre coordinator plays the part of the room supervisor.",
+      "The numbers on the impact page come from demo data and do not show real results.",
+      "The app has no connection to any exam board. The exam officer and coordinator are demo roles.",
+      "The demo data is replaced every night, so there is always an exam \"today\".",
+    ],
+  },
+  limits: {
+    title: "Known limits",
+    items: [
+      "The app cannot guarantee that a scribe attends, and it does not replace official approval.",
+      "Travel times are the visitor's own estimates.",
+      "The Class 8 limit for SSC scribes comes from news reports. We have not seen the official schedule. It is a warning, never a block, and an admin can change it.",
+      "It has not been tested with blind or deaf users, and no authority has endorsed it.",
+      "Pages do not update by themselves. Refresh to see changes made by someone else.",
+      "The Bangla text was written with AI help. This page, and names and subjects that people type, are not translated.",
+      "Exam dates, subjects, rooms and check answers are not encrypted by the app.",
+    ],
+  },
+  future: {
+    title: "Not built, ideas for later",
+    body: "Real SMS or calls, voice commands, offline use, reading timetables from photos and a link to exam boards.",
+  },
+  ai: {
+    title: "AI help",
+    rows: [
+      ["Claude (Anthropic)", "Helped develop the idea and the project brief, wrote the planning documents, and wrote most of the application code, tests, the Bangla text and this page, following the team's instructions."],
+      ["The team", "Chose the problem, the domain and the features, planned and divided the work, set up hosting and the database, and is responsible for reviewing the result."],
+    ],
+  },
+  libraries: {
+    title: "Libraries and services",
+    body: "All libraries are open source and unchanged. The versions come from the code that is running.",
+    name: "Name",
+    version: "Version",
+    licence: "Licence",
+    use: "Used for",
+    services: "Hosting is on Vercel and the database is PostgreSQL on Neon. The font is Hind Siliguri (SIL Open Font License 1.1). The icons and the bridge drawing were made for this project. No outside dataset or API is used.",
+  },
+  sources: {
+    title: "Sources",
+    links: [
+      ["TBS Graduates, 11 July 2025: why the seven students had no scribe", "https://tbsgraduates.net/?p=17114"],
+      ["BSS, 27 December 2025: the scribe policy, in Bangla", "https://www.bssnews.net/bangla/national/267425"],
+      ["Source code on GitHub", "https://github.com/iffat1187/PorikkhaShetu"],
+    ],
+  },
+} as const;

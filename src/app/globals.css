@@ -19,7 +19,7 @@
 
 @layer base {
   body {
-    @apply bg-white font-sans text-lg leading-relaxed text-ink;
+    @apply overflow-x-clip bg-surface font-sans text-lg leading-relaxed text-ink;
   }
   h1 {
     @apply text-3xl leading-tight font-bold text-balance sm:text-4xl;
@@ -42,13 +42,32 @@
 }
 
 @layer components {
+  .button,
+  .button-secondary,
+  .button-danger {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border-2 px-5 py-2 font-semibold no-underline transition-colors disabled:cursor-wait disabled:opacity-70;
+  }
   .button {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-action px-5 py-2 font-semibold text-white no-underline hover:bg-action-dark hover:text-white;
+    @apply border-action bg-action text-white shadow-sm hover:border-action-dark hover:bg-action-dark hover:text-white;
   }
   .button-secondary {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border-2 border-action bg-white px-5 py-2 font-semibold text-action no-underline hover:bg-surface;
+    @apply border-action bg-white text-action hover:bg-action hover:text-white;
+  }
+  /* Only for the last step of deleting, declining or withdrawing. */
+  .button-danger {
+    @apply border-danger bg-danger text-white hover:bg-white hover:text-danger;
   }
   .input {
-    @apply min-h-11 w-full rounded-md border-2 border-line bg-white px-3 py-2 text-ink aria-invalid:border-danger;
+    @apply min-h-12 w-full rounded-lg border-2 border-line bg-white px-3 py-2 text-ink hover:border-action aria-invalid:border-danger aria-invalid:bg-danger-bg;
+  }
+  /* A white sheet on the grey page. */
+  .panel {
+    @apply rounded-xl border border-line/40 bg-white p-5 shadow-sm sm:p-6;
+  }
+  /* A dark band as wide as the window. What is inside stays in line with the page. */
+  .bleed {
+    @apply bg-ink text-white;
+    box-shadow: 0 0 0 100vmax var(--color-ink);
+    clip-path: inset(0 -100vmax);
   }
 }

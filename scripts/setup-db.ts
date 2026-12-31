@@ -1,6 +1,7 @@
 /** Applies migrations, then adds demo data if the database is empty. `--reset` always replaces the data. */
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { connect, createPool } from "../src/db";
+import { requireDataKey } from "../src/db/crypto";
 import { users } from "../src/db/schema";
 import { seedDemo } from "../src/db/seed";
 
@@ -15,6 +16,7 @@ async function main() {
     throw new Error("DATABASE_URL is not set. See .env.example.");
   }
 
+  requireDataKey(); // Stop before anything is changed.
   const pool = createPool(url, 1);
   try {
     const db = connect(pool);

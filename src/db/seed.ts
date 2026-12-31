@@ -1,10 +1,12 @@
 import { hash } from "bcryptjs";
 import { sql } from "drizzle-orm";
 import type { Answers } from "@/domain/check";
+import { type HistoryKey, notice } from "@/i18n/message";
 import { DEFAULT_SSC_CLASS_LIMIT } from "@/domain/eligibility";
 import { addDays, dhakaDate, fromDhaka } from "@/domain/time";
 import { DEFAULT_REPORTING_MINUTES } from "@/domain/window";
 import type { Db } from "./index";
+import { emailIndex } from "./crypto";
 import { DEMO_ACCOUNTS } from "./demo-accounts";
 import * as t from "./schema";
 
@@ -45,7 +47,7 @@ const NO_LOGIN = "!";
 export async function seedDemo(db: Db, now: Date): Promise<void> {
   const hashes = new Map<string, string>();
   for (const { password } of DEMO_ACCOUNTS) {
-    if (!hashes.has(password)) hashes.set(password, await hash(password, 10));
+    if (!hashes.has(password)) hashes.set(password, await hash(password, 12));
   }
   const login = (key: (typeof DEMO_ACCOUNTS)[number]["key"]) => {
     const account = DEMO_ACCOUNTS.find((a) => a.key === key)!;
@@ -56,7 +58,7 @@ export async function seedDemo(db: Db, now: Date): Promise<void> {
   const day = (offset: number, time: string) => fromDhaka(addDays(today, offset), time);
 
   await db.transaction(async (tx) => {
-    await tx.execute(sql`truncate table ${t.centres}, ${t.users}, ${t.settings}, ${t.loginAttempts} cascade`);
+    await tx.execute(sql`truncate table ${t.centres}, ${t.users}, ${t.settings}, ${t.loginAttempts}, ${t.journeyCounts} cascade`);
 
     await tx.insert(t.settings).values([
       { key: "sscClassLimit", value: String(DEFAULT_SSC_CLASS_LIMIT) },
@@ -68,6 +70,7 @@ export async function seedDemo(db: Db, now: Date): Promise<void> {
         id: SEED.centreShapla,
         name: "Shapla Demo Centre",
         city: "Chattogram",
+        office: "Exam office, ground floor. office@shapla.demo.test",
         meetingPoints: [
           { id: "main-gate", name: "Main gate" },
           { id: "ground-office", name: "Office on the ground floor" },
@@ -78,6 +81,7 @@ export async function seedDemo(db: Db, now: Date): Promise<void> {
         id: SEED.centreDoyel,
         name: "Doyel Demo Centre",
         city: "Khulna",
+        office: "Help desk. office@doyel.demo.test",
         meetingPoints: [
           { id: "front-gate", name: "Front gate" },
           { id: "help-desk", name: "Help desk" },
@@ -85,7 +89,7 @@ export async function seedDemo(db: Db, now: Date): Promise<void> {
       },
     ]);
 
-    await tx.insert(t.users).values([
+    const people: Omit<typeof t.users.$inferInsert, "emailHash">[] = [
       { id: SEED.student, name: "Tara Demo", ...login("student") },
       { id: SEED.scribeMain, name: "Rafi Demo", ...login("scribeMain") },
       { id: SEED.scribeStandby, name: "Mitu Demo", ...login("scribeStandby") },
@@ -103,17 +107,18 @@ export async function seedDemo(db: Db, now: Date): Promise<void> {
         passwordHash: NO_LOGIN,
         centreId: SEED.centreDoyel,
       },
-    ]);
+    ];
+    await tx.insert(t.users).values(people.map((person) => ({ ...person, emailHash: emailIndex(person.email) })));
 
     await tx.insert(t.studentProfiles).values([
       { userId: SEED.student, level: "SSC", institution: "Demo School for the Blind" },
       { userId: SEED.otherStudent, level: "SSC", institution: "Sample High School" },
     ]);
     await tx.insert(t.scribeProfiles).values([
-      { userId: SEED.scribeMain, currentClass: 8, languages: ["Bangla", "English"], subjects: ["Bangla", "English"] },
-      { userId: SEED.scribeStandby, currentClass: 7, languages: ["Bangla"], subjects: ["Bangla", "Mathematics"] },
-      { userId: SEED.seniorScribe, currentClass: 9, languages: ["Bangla", "English"], subjects: ["Mathematics"] },
-      { userId: SEED.spareScribe, currentClass: 8, languages: ["Bangla", "English"], subjects: ["English"] },
+      { userId: SEED.scribeMain, currentClass: 8, city: "Chattogram", languages: ["Bangla", "English"], subjects: ["Bangla", "English"] },
+      { userId: SEED.scribeStandby, currentClass: 7, city: "Chattogram", languages: ["Bangla"], subjects: ["Bangla", "Mathematics"] },
+      { userId: SEED.seniorScribe, currentClass: 9, city: "Chattogram", languages: ["Bangla", "English"], subjects: ["Mathematics"] },
+      { userId: SEED.spareScribe, currentClass: 8, city: "Khulna", languages: ["Bangla", "English"], subjects: ["English"] },
     ]);
 
     const paper = { studentId: SEED.student, centreId: SEED.centreShapla, room: "204", extraMinutes: 30 };
@@ -150,7 +155,7 @@ export async function seedDemo(db: Db, now: Date): Promise<void> {
       },
     ]);
 
-    const agreedAt = day(-7, "17:00");
+    const agreedAt = day(-8, "17:00");
     await tx.insert(t.checks).values([
       {
         id: SEED.checkReadyMain, nominationId: SEED.nominationReadyMain, state: "CONFIRMED",
@@ -175,14 +180,28 @@ export async function seedDemo(db: Db, now: Date): Promise<void> {
       sides.map((side) => ({ checkId: SEED.checkReadyMain, side, confirmedAt: agreedAt })),
     );
 
+    const event = (at: Date, actorId: string, kind: HistoryKey, values = {}) => ({ paperId: SEED.paperReady, actorId, kind, values: JSON.stringify(values), createdAt: at });
+    await tx.insert(t.auditEvents).values([
+      event(day(-10, "09:00"), SEED.student, "paperAdded"),
+      event(day(-10, "09:05"), SEED.student, "nominated", { scribe: "Rafi Demo" }),
+      event(day(-10, "09:06"), SEED.student, "nominated", { scribe: "Mitu Demo" }),
+      event(day(-9, "18:00"), SEED.scribeMain, "accepted"),
+      event(day(-9, "19:00"), SEED.scribeStandby, "accepted"),
+      event(day(-8, "11:00"), SEED.officer, "approved", { scribe: "Rafi Demo", reason: approved.reason }),
+      event(day(-8, "11:01"), SEED.officer, "approved", { scribe: "Mitu Demo", reason: approved.reason }),
+      event(day(-8, "16:30"), SEED.scribeMain, "matched"),
+      event(day(-8, "17:00"), SEED.scribeMain, "confirmed"),
+      event(day(-8, "17:00"), SEED.student, "confirmed"),
+    ]);
+
     await tx.insert(t.notifications).values([
       {
         userId: SEED.scribeStandby, createdAt: day(-1, "18:00"), link: "/scribe",
-        text: "You are invited to be the standby scribe for English First Paper.",
+        text: notice("invited.STANDBY", { subject: "English First Paper" }),
       },
       {
-        userId: SEED.student, createdAt: day(-7, "17:00"), link: `/student/papers/${SEED.paperReady}`,
-        text: "You and Rafi Demo confirmed the plan for Bangla First Paper.",
+        userId: SEED.student, createdAt: day(-8, "11:00"), link: `/student/papers/${SEED.paperReady}`,
+        text: notice("decided.APPROVED.student", { name: "Rafi Demo", subject: "Bangla First Paper" }),
       },
     ]);
   });

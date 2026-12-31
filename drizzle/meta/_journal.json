@@ -8,6 +8,27 @@
       "when": 1798658453177,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798675616389,
+      "tag": "0001_encrypt_personal_data",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798678013168,
+      "tag": "0002_end_sessions",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798680612202,
+      "tag": "0003_extras",
+      "breakpoints": true
     }
   ]
 }

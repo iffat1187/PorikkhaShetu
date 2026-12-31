@@ -88,3 +88,8 @@ describe("two-sided check", () => {
     expect(confirmPlan(closed, "SCRIBE")).toEqual({ ok: false, error: "CLOSED" });
   });
 });
+
+it("reopens the meeting point with the centre, because each centre has its own", () => {
+  const wrong = { ...right, centre: "centre-b", meetingPoint: "front-gate" };
+  expect(bothSubmit(wrong, wrong).reopened).toEqual(["centre", "meetingPoint"]);
+});

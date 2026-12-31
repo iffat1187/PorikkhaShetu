@@ -32,7 +32,7 @@ Every phase ends the same way: tests pass, the change is on `main`, and the new 
 
 - [x] Create the Next.js project with pinned versions, strict TypeScript and lint
 - [x] Page layout: skip link, header, visible focus, form fields, error summary
-- [ ] Status label (built with the first page that needs it, in phase 3)
+- [x] Status label
 - [x] Keep all visible text in one file, ready for Bangla
 - [x] All tables and the first migration
 - [x] Seed script with demo accounts, centres and papers dated relative to today
@@ -56,48 +56,49 @@ No pages in this phase. Each rule is a small function with tests written alongsi
 
 ## Phase 3: Student and scribe flow
 
-- [ ] Student timetable: add, edit, delete
-- [ ] Nominate main and standby, with warnings before submitting
-- [ ] Scribe busy blocks
-- [ ] Invitations with the full attendance window and clash warning
-- [ ] Accept and decline
+- [x] Student timetable: add, edit, delete
+- [x] Nominate main and standby, with warnings before submitting
+- [x] Scribe busy blocks
+- [x] Invitations with the full attendance window and clash warning
+- [x] Accept and decline
 
 **Done when:** three papers can be added with the keyboard alone, both scribes see their invitations, and the 12:15 class is flagged.
 
 ## Phase 4: Agreement and approval
 
-- [ ] Officer page: flags, approve, reject, required reason (T14)
-- [ ] Check page: hidden answers, named mismatch, reopened items, confirmation (T3)
-- [ ] Restart the check when the paper changes (T5)
-- [ ] Status and next step on every paper
-- [ ] Notifications for every event so far
+- [x] Officer page: flags, approve, reject, required reason (T14)
+- [x] Check page: hidden answers, named mismatch, reopened items, confirmation (T3)
+- [x] Restart the check when the paper changes (T5)
+- [x] Status and next step on every paper
+- [x] Notifications for every event so far
 
 **Done when:** in two browsers, a student and scribe disagree on the time, fix it and confirm, and the paper reads Ready.
 
 ## Phase 5: Exam day
 
-- [ ] Report absence for one paper
-- [ ] Activate the standby, who must pass the check (T6)
-- [ ] Coordinator roster, problems first, own centre only (T15)
-- [ ] Record identity check and arrival
-- [ ] Browser test of the whole exam-morning story (T16)
+- [x] Report absence for one paper
+- [x] Activate the standby, who must pass the check (T6)
+- [x] Coordinator roster, problems first, own centre only (T15)
+- [x] Record identity check and arrival
+- [x] Browser test of the whole exam-morning story (T16)
 
 **Done when:** the full story runs on the live site without touching the database by hand.
 
 ## Phase 6: Finish the must-haves
 
-- [ ] "Can I make it?" page
-- [ ] `/docs` page, `.env.example` and final README
-- [ ] Admin page: users, centres, class limit, reset, nightly reset
-- [ ] Automated accessibility scan (T17), then a keyboard and screen reader pass
-- [ ] Security pass: headers, access tests (T10), secrets, `npm audit`
+- [x] "Can I make it?" page
+- [x] `/docs` page, `.env.example` and final README
+- [x] Admin page: users, centres, class limit, reset, nightly reset
+- [x] Automated accessibility scan (T17) and keyboard pass
+- [ ] Screen reader pass by a person
+- [x] Security pass: headers, access tests (T10), secrets, `npm audit`
 - [ ] Check at phone width and measure page speed
 
 **Gate at 1:30 PM:** all 14 must-have features work on the live site. If not, phase 7 is skipped.
 
 ## Phase 7: Extras
 
-One at a time, in this order: seven-day list (A4), Bangla interface (A3), saved agreement (A5), audit history (A6), budget planner (A1), picture mode (A2). An extra that is unfinished at 3:00 PM is removed, not hidden.
+All twelve were built on 31 December. The planned order was: seven-day list (A4), Bangla interface (A3), saved agreement (A5), audit history (A6), budget planner (A1), picture mode (A2). An extra that is unfinished at 3:00 PM is removed, not hidden.
 
 ## Phase 8: Final test and submission
 

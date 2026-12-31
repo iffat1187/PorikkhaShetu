@@ -37,6 +37,7 @@ Exact versions will be pinned in `package.json` and `package-lock.json`.
 | tailwindcss, @tailwindcss/postcss | 4.3.5 | MIT |
 | vitest | 5.1.2 | MIT |
 | @electric-sql/pglite | 0.6.4 | Apache-2.0 |
+| @electric-sql/pglite-socket (only for `npm run dev:local`) | 0.3.5 | Apache-2.0 |
 | @playwright/test | 1.66.1 | Apache-2.0 |
 | @axe-core/playwright | 4.14.1 | MPL-2.0 |
 | eslint | 9.39.5 | MIT |
@@ -104,12 +105,13 @@ git branch --set-upstream-to=origin/main
 
 1. Import this repository into Vercel.
 2. In that Vercel project, open **Storage**, add **Neon**, and choose the free plan. Pick Singapore if it is offered, since it is close to Bangladesh, and run the Vercel functions in the same region. This sets `DATABASE_URL`.
-3. Add the two secrets below to the project's environment variables.
+3. Add the three secrets below to the project's environment variables.
 
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | Database connection, set by Neon |
 | `SESSION_SECRET` | Signs the login cookie, at least 32 random characters |
+| `DATA_ENCRYPTION_KEY` | Encrypts personal data, exactly 64 characters, 0-9 and a-f |
 | `CRON_SECRET` | Protects the nightly demo reset |
 
 Real values go only in Vercel or a local `.env` file. The repository will hold an `.env.example` with dummy values.

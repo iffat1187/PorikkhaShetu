@@ -2,7 +2,11 @@
 
 **A bridge to every exam.** PorikkhaSetu is a web app that helps blind and visually impaired students in Bangladesh get an approved exam scribe, and a standby, before exam day. It also tells any student whether they can realistically travel between two exams.
 
-> **Status: being built.** Working now: login for every role, access checks, the database with demo data, and the business rules with tests. Not built yet: the pages for timetables, nominations, the two-sided check, the roster and the calculator. See the [implementation plan](docs/IMPLEMENTATION_PLAN.md).
+> **Status:** all 14 must-have features are built. Not yet done: a test with a real screen reader.
+>
+> Working now: login for every role, access checks, the student timetable, nominations with class and clash warnings, paper status, the scribe page with busy times and invitations, notifications, officer review, the two-sided check, absence and standby takeover, the coordinator roster with arrivals, the "Can I make it?" calculator, the admin page with demo reset, a nightly reset, the `/docs` page, and the business rules with tests.
+>
+> Extras: Bangla interface, budget planner and backup ideas, room and time check with pictures, seven-day list, scribe suggestions, urgent cases, history, saved agreement, printable summary, simulated arrival message and an impact page.
 
 | | |
 |---|---|
@@ -55,7 +59,7 @@ Next.js, TypeScript, PostgreSQL (Neon), Drizzle ORM and Tailwind CSS, hosted on 
 
 ## Run it on your computer
 
-You need Node.js 22 or newer and a PostgreSQL database (a local one, or a free one from Neon).
+You need Node.js 22 or newer.
 
 ```text
 git clone https://github.com/iffat1187/PorikkhaShetu.git
@@ -63,7 +67,14 @@ cd PorikkhaShetu
 npm ci
 ```
 
-Copy `.env.example` to `.env` and fill in the values. Then:
+**Quickest way, with no database to set up.** This keeps a demo database in the `.localdb` folder and opens the app at http://localhost:3000. It needs no `.env` file.
+
+```text
+npm run dev:local
+npm run dev:local -- --reset     starts again with fresh demo data
+```
+
+**With your own PostgreSQL database** (a local one, or a free one from Neon). Copy `.env.example` to `.env` and fill in the values. Then:
 
 ```text
 npm run db:setup     creates the tables and adds demo data
@@ -105,7 +116,8 @@ npx playwright test
 ## Simulated parts
 
 - Every student, scribe, centre, exam and travel time in the demo is made up.
-- Notifications appear only inside the app. Any SMS shown is a mock-up labelled "simulated".
+- Notifications appear only inside the app. Nothing is sent by SMS, phone or email. The arrival message is labelled "simulated".
+- The demo data is replaced every night.
 - The app has no connection to any exam board.
 
 ## Known limits
@@ -119,7 +131,7 @@ npx playwright test
 
 | Tool | What it contributed so far |
 |---|---|
-| Claude (Anthropic) | Helped develop the idea and the project brief, and drafted this README and the planning documents from that brief. It is also writing the application code and tests, which the team reviews. |
+| Claude (Anthropic) | Helped develop the idea and the project brief, and drafted this README and the planning documents from that brief. It also wrote most of the application code and tests, following the team's instructions. The team is responsible for reviewing them. |
 | ChatGPT (OpenAI) | One of the two AI tools in the team's build budget. The team will record here what it is used for. |
 
-The libraries we plan to use, with versions and licences, are listed in [docs/TECH_STACK.md](docs/TECH_STACK.md). This section will be updated as the app is built.
+The libraries we use, with versions and licences, are listed in [docs/TECH_STACK.md](docs/TECH_STACK.md).

@@ -1,7 +1,5 @@
 # Design
 
-> This describes the plan. The app is still being built.
-
 The main user may never see the screen, and another may see it only at high zoom. So the order of the words, the labels and the keyboard path come first, and looks come second. The requirements are in [SRS M12](SRS.md#m12-accessibility).
 
 ## Principles
@@ -39,6 +37,8 @@ The shapes are hidden from screen readers, because the words already say it.
 - **Size:** body text is 18 px with a line height of 1.6. Nothing is smaller than 16 px.
 - **Line length:** no more than about 70 characters.
 - **Touch size:** buttons and fields are at least 44 px high.
+- **Look:** a dark header with the bridge logo, and white `.panel` cards on the pale grey page. Reuse `Card`, `Facts`, `DateTile`, `Avatar`, `PageHeader` and `StatusPill` from `src/components`.
+- **Icons:** only from `src/components/icon.tsx`. They repeat the words beside them and are hidden from screen readers. `.button-danger` is only for the last step of deleting, declining or withdrawing.
 - **Layout:** one column on phones. Tables become stacked cards on narrow screens, so nobody scrolls sideways.
 
 ## Building blocks

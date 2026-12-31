@@ -28,6 +28,7 @@ for (const { key, role, email, password } of DEMO_ACCOUNTS) {
       const response = await page.goto(path);
       expect(response?.status()).toBe(404);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(en.notFound.title);
+      await expect(page.locator("main")).toHaveCount(1);
     }
   });
 }
@@ -42,6 +43,27 @@ test("one-click demo login and logout", async ({ page, context }) => {
   await expect(page).toHaveURL("/login");
   await page.goto("/student");
   await expect(page).toHaveURL("/login");
+  // A copy of the old cookie no longer works.
+  await context.addCookies([cookie!]);
+  await page.goto("/student");
+  await expect(page).toHaveURL("/login");
+});
+
+test("scripts run only with the code of that page view", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
+  const policy = async () => (await page.goto("/login"))!.headers()["content-security-policy"]!;
+  const [first, second] = [await policy(), await policy()];
+  expect(first).not.toBe(second);
+  expect(first).not.toContain("unsafe");
+  await page.evaluate(() => {
+    const script = document.createElement("div");
+    script.innerHTML = "<img src=x onerror=\"window.hacked = true\">";
+    document.body.append(script);
+  });
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => "hacked" in window)).toBe(false);
+  expect(problems.filter((text) => /inline event handler/i.test(text)).length).toBeGreaterThan(0);
 });
 
 test("errors take the focus and are tied to their field", async ({ page }) => {
@@ -56,7 +78,7 @@ test("errors take the focus and are tied to their field", async ({ page }) => {
 
 test("public pages are accessible, fit a phone and carry security headers", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  for (const path of ["/", "/login"]) {
+  for (const path of ["/", "/login", "/journey", "/docs"]) {
     const response = await page.goto(path);
     expect(response?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
     expect(response?.headers()["x-content-type-options"]).toBe("nosniff");

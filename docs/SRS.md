@@ -1,6 +1,6 @@
 # Software Requirements Specification (SRS)
 
-**Product:** PorikkhaSetu · **Version:** 1.0, 31 December 2026 · **Status:** planned, nothing built yet
+**Product:** PorikkhaSetu · **Version:** 1.0, 31 December 2026 · **Status:** built
 
 This document says exactly how the app must behave. The reasons are in the [PRD](PRD.md). "Must" marks a requirement for this round. Where the project brief left a gap, the rule we added is marked **[Added]** and explained in [section 10](#10-rules-we-added-to-the-brief).
 
@@ -28,11 +28,11 @@ This document says exactly how the app must behave. The reasons are in the [PRD]
 | ID | Requirement |
 |---|---|
 | FR-1.1 | A user must log in with email and password. There is no sign-up. |
-| FR-1.2 | Passwords must be stored as bcrypt hashes. The session must be a signed, HTTP-only, secure, SameSite=Lax cookie that expires after 8 hours. |
+| FR-1.2 | Passwords must be stored as bcrypt hashes. The session must be a signed, HTTP-only, secure, SameSite=Lax cookie that expires after 8 hours. Logging out must end the session on the server. |
 | FR-1.3 | After login each role must land on its own page. |
 | FR-1.4 | Every page and every action must check the role and the ownership of the data on the server. |
 | FR-1.5 | A request for a record the user may not see must return "not found", whether or not it exists. |
-| FR-1.6 | After 5 failed logins for one email from one address within 10 minutes, further tries must wait. The message must not reveal whether the email exists. |
+| FR-1.6 | After 5 failed logins for one email from one address within 10 minutes, further tries must wait. After 30 failed logins from one address for any emails, that address must wait too. The message must not reveal whether the email exists. |
 | FR-1.7 | The login page must list the demo accounts. |
 
 ### M2 Timetable
@@ -43,7 +43,7 @@ This document says exactly how the app must behave. The reasons are in the [PRD]
 | FR-2.2 | The end must be after the start. Extra minutes must be a whole number from 0 to 180. |
 | FR-2.3 | **[Added]** Extra minutes must be filled in automatically as 15 minutes per hour, with a minimum of 10, and stay editable. |
 | FR-2.4 | Editing the date, start, end, centre or room must close each open check on the paper and start a new version (section 5.3). |
-| FR-2.5 | Any time change, including extra minutes, must run the clash rule again and show new clashes to the student, scribe and officer. |
+| FR-2.5 | Any time change, including extra minutes, must run the clash rule again and show new clashes to the student, scribe and officer. **[Added]** A new date, time, extra time or centre also sets an approved scribe back to waiting for the officer. A new room does not. |
 | FR-2.6 | Two papers of the same student with overlapping attendance windows must show a warning. |
 | FR-2.7 | Deleting a paper must ask for confirmation and notify its scribes. |
 
@@ -73,7 +73,7 @@ This document says exactly how the app must behave. The reasons are in the [PRD]
 | FR-5.1 | The student and the scribe must each answer five items: date, start time, centre, room and meeting point. |
 | FR-5.2 | Centre and meeting point must be chosen from lists, so spelling never causes a mismatch. |
 | FR-5.3 | The other side's answers must not be sent to the browser in any form until both sides have submitted. **[Added]** After a mismatch the item is named, but the other person's value is still not shown, so people check their exam papers and do not simply copy each other. |
-| FR-5.4 | Each differing item must be named in text for both sides, and only those items reopen. |
+| FR-5.4 | Each differing item must be named in text for both sides, and only those items reopen. **[Added]** If the centre reopens, the meeting point reopens too, because each centre has its own list. |
 | FR-5.5 | When every item matches, each side must confirm separately. |
 | FR-5.6 | A change after a match or confirmation must clear both confirmations. |
 | FR-5.7 | The answer form must not show the saved timetable values next to the questions. |
@@ -163,6 +163,22 @@ The target is WCAG 2.2 level AA. We will describe it as a target, not as certifi
 | FR-14.3 | The admin must be able to reset the demo after confirming. **[Added]** The same reset must run once every night. |
 | FR-14.4 | The admin must be able to view users, and add or edit centres and the SSC class limit. |
 | FR-14.5 | All automated tests must run with one command. |
+
+### Extras
+
+| ID | Requirement |
+|---|---|
+| A1, A11 | The calculator adds up costs against a budget. When a journey is not possible or over budget, it suggests a later start, a nearer centre or the exam to give up. |
+| A2 | A student and the room supervisor (the coordinator in this demo) each enter room, start time and extra time without seeing the other's answers. Only items that differ reopen. A change to the paper clears it. |
+| A3 | English and Bangla, with Bangla numerals. Saved notices appear in the reader's language. |
+| A4 | Officers see exams in the next seven days that are not Ready. |
+| A5 | A confirmed check shows when each side confirmed. |
+| A6 | Each change to a paper is recorded with the person and time, for its student and officers. |
+| A8 | For papers with nobody nominated, officers see up to three free scribes within the class limit. Those who know the subject come first, then those in the centre's city. |
+| A9 | When a main scribe and a standby have both dropped out, a case opens. An officer takes it and gives the time of the next update. It closes when a scribe accepts. |
+| A10 | One page per paper to print, with the office contact. |
+| A12 | From the exam day, a student can record their arrival and see a simulated message to a chosen person. Phone numbers are not asked for. |
+| A13 | Papers Ready seven days ahead, mismatches caught before exam day, and journeys rated Risky or Not possible. |
 
 ## 4. Who can do what
 
@@ -323,6 +339,10 @@ The database itself must enforce these rules:
 | `/coordinator` | Coordinator | Roster and arrivals |
 | `/notifications` | Logged in | Notification list |
 | `/journey` | Public | "Can I make it?" |
+| `/room/[id]` | That student, coordinator of that centre | Room and time check with pictures |
+| `/papers/[id]/history` | That student, officers | Who did what |
+| `/student/papers/[id]/print` | That student | Summary to print |
+| `/impact` | Officer, admin | Numbers counted from the demo data |
 | `/admin` | Admin | Users, centres, settings, reset |
 | `/docs` | Public | Required documentation |
 
@@ -333,6 +353,7 @@ The database itself must enforce these rules:
 | NFR-1 | Security | Every form is validated on the server. Database queries are parameterised. |
 | NFR-2 | Security | No secrets in the repository. `.env.example` holds dummy values only. |
 | NFR-3 | Security | Responses carry a content security policy, `nosniff`, a frame-blocking header and a referrer policy. |
+| NFR-10 | Security | Names, emails, schools, busy-time labels, reasons and notices are encrypted before they are saved. Remote databases are reached only over TLS with a checked certificate. |
 | NFR-4 | Privacy | No real names, ID numbers or phone numbers anywhere, including tests and screenshots. |
 | NFR-5 | Performance | Target: the main content of public pages appears within 2.5 seconds on a mobile test in Lighthouse. We will report the measured figure. |
 | NFR-6 | Reliability | If the database is waking up, the user sees a clear message and can try again. |
@@ -373,6 +394,8 @@ The database itself must enforce these rules:
 | The class-limit warning appears only to the officer. In Chattogram the families learned of the problem too late. | The student sees it while nominating (FR-3.3). |
 | Extra time is typed by hand. | It is filled in at 15 minutes per hour, minimum 10, as [reported for the 2025 policy](https://www.bssnews.net/bangla/national/267425), and stays editable (FR-2.3). |
 | The brief does not say what happens after a rejection, a decline or a withdrawal. | The place reopens for a new nomination and the old record is kept (FR-3.5). |
+| The brief does not say whether an approval survives a change of plan. The officer approved the scribe for the old time and centre. | The officer is asked again after a new date, time, extra time or centre (FR-2.5). |
+| Both people may choose the wrong centre and one of its meeting points. | The meeting point reopens with the centre (FR-5.4). |
 | Judges may open the app days after the deadline, when "today's roster" would be empty. | Demo dates follow the current day and reset every night (FR-14.2, FR-14.3). |
 
 ## 11. Points to verify

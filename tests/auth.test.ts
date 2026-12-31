@@ -5,7 +5,7 @@ import { DEMO_ACCOUNTS } from "@/db/demo-accounts";
 import { nominations, papers, users } from "@/db/schema";
 import { SEED, seedDemo } from "@/db/seed";
 import { dhakaDate } from "@/domain/time";
-import { FAILURE_WINDOW_MS, MAX_FAILURES, findUser, login } from "@/server/auth";
+import { FAILURE_WINDOW_MS, MAX_FAILURES, findUser, login, MAX_FAILURES_PER_ADDRESS, endSessionById, findSessionUser } from "@/server/auth";
 import { readSession, signSession } from "@/server/token";
 import { NOW, createTestDb } from "./test-db";
 
@@ -38,13 +38,27 @@ describe("login", () => {
   });
 });
 
+it("stops one address that tries many emails", async () => {
+  const bad = (i: number) => login(db, { email: `person${i}@demo.test`, password: "Common1", addressHash: "spray" }, NOW);
+  for (let i = 0; i < MAX_FAILURES_PER_ADDRESS; i++) expect(await bad(i)).toEqual({ ok: false, error: "INVALID" });
+  expect(await bad(99)).toEqual({ ok: false, error: "TOO_MANY" });
+}, 30_000);
+
 describe("session token", () => {
   it("accepts its own token and rejects forged or damaged ones", async () => {
     const token = await signSession(SEED.student, SECRET);
-    expect(await readSession(token, SECRET)).toBe(SEED.student);
+    expect(await readSession(token, SECRET)).toMatchObject({ userId: SEED.student });
     expect(await readSession(token, `${SECRET}-other`)).toBeNull();
     expect(await readSession(`${token.slice(0, -3)}abc`, SECRET)).toBeNull();
     expect(await readSession(undefined, SECRET)).toBeNull();
+  });
+
+  it("stops working after logout, even as a copy, while the person's other sessions go on", async () => {
+    const [one, two] = await Promise.all([1, 2].map(async () => (await readSession(await signSession(SEED.student, SECRET), SECRET))!));
+    expect(await findSessionUser(db, one!)).toMatchObject({ id: SEED.student });
+    await endSessionById(db, one!, new Date());
+    expect(await findSessionUser(db, one!)).toBeNull();
+    expect(await findSessionUser(db, two!)).toMatchObject({ id: SEED.student });
   });
 
   it("finds no account for an unknown id", async () => {

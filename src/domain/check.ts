@@ -1,3 +1,5 @@
+import { asciiDigits } from "./digits";
+
 /** The two-sided check: two people answer the same five items without seeing each other's answers. */
 
 export const CHECK_FIELDS = ["date", "startTime", "centre", "room", "meetingPoint"] as const;
@@ -33,9 +35,9 @@ export function newCheck(): PlanCheck {
   return { state: "OPEN", reopened: [], answers: { STUDENT: {}, SCRIBE: {} }, submitted: nobody(), confirmed: nobody() };
 }
 
-/** Spacing and capital letters never cause a mismatch. */
+/** Spacing, capital letters and Bangla digits never cause a mismatch. */
 export function normalise(value: string): string {
-  return value.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
+  return asciiDigits(value).normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
 /** Lists every item that stops the plan from being confirmed. */
@@ -102,7 +104,10 @@ export function submitAnswers(check: PlanCheck, side: Side, given: Partial<Answe
     confirmationsCleared,
     check: {
       state: matched ? "MATCHED" : "MISMATCH",
-      reopened: differences.map((difference) => difference.field),
+      // Each centre has its own meeting points, so a new centre needs a new meeting point too.
+      reopened: CHECK_FIELDS.filter((field) =>
+        differences.some((difference) => difference.field === field || (field === "meetingPoint" && difference.field === "centre")),
+      ),
       answers,
       submitted: matched ? submitted : nobody(),
       confirmed: nobody(),

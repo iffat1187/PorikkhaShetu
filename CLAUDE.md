@@ -24,7 +24,8 @@ These rules are for Claude or any other AI assistant that helps the team write c
 
 | Command | Use |
 |---|---|
-| `npm run dev` | Run the app locally |
+| `npm run dev` | Run the app locally, with the database in `.env` |
+| `npm run dev:local` | Run the app locally with a demo database in `.localdb`. Add `-- --reset` for fresh data. |
 | `npm test` | Rule and access tests |
 | `npm run lint` and `npm run typecheck` | Code checks |
 | `npm run db:generate` | Create a migration after a schema change |

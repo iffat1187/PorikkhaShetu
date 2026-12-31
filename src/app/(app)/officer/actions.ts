@@ -1,0 +1,36 @@
+"use server";
+
+import { notFound, redirect } from "next/navigation";
+import { getDb } from "@/db";
+import { getText } from "@/i18n";
+import { finish } from "@/server/done";
+import { decide } from "@/server/officer";
+import { requireRole } from "@/server/session";
+import { DateInput, TimeInput } from "@/server/papers";
+import { fromDhaka } from "@/domain/time";
+import { takeCase } from "@/server/urgent";
+
+export type DecisionState = { tries: number; reason: string; error?: string };
+
+export async function decideAction(id: string, previous: DecisionState, form: FormData): Promise<DecisionState> {
+  const user = await requireRole("OFFICER");
+  const reason = String(form.get("reason") ?? "").slice(0, 1000);
+  const result = await decide(getDb(), user, id, { decision: form.get("decision"), reason }, new Date());
+  if (result.ok) finish("/officer", result.decision === "APPROVED" ? "approved" : "rejected");
+  if (result.error === "NOT_FOUND") notFound();
+  if (result.error === "ALREADY_DECIDED") redirect("/officer?late=1");
+  return { tries: previous.tries + 1, reason, error: (await getText()).officer.noReason };
+}
+
+export type CaseState = { tries: number; date: string; time: string; error?: string };
+
+export async function takeCaseAction(paperId: string, previous: CaseState, form: FormData): Promise<CaseState> {
+  const user = await requireRole("OFFICER");
+  const date = String(form.get("date") ?? "");
+  const time = String(form.get("time") ?? "");
+  const valid = DateInput.safeParse(date).success && TimeInput.safeParse(time).success;
+  const result = await takeCase(getDb(), user, paperId, valid ? fromDhaka(date, time) : null, new Date());
+  if (result === "OK") finish("/officer", "caseTaken");
+  if (result === "NOT_FOUND") notFound();
+  return { tries: previous.tries + 1, date, time, error: (await getText()).officer.caseBadTime };
+}

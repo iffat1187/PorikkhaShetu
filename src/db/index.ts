@@ -6,8 +6,18 @@ import * as schema from "./schema";
 /** Any Postgres connection: Neon, a local server, or PGlite in tests. */
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 
+const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
+
+/** A database on another computer is reached only over TLS with a checked certificate, whatever the link says. */
+export function connectionOptions(link: string) {
+  const url = new URL(link);
+  if (LOCAL_HOSTS.includes(url.hostname)) return { connectionString: link };
+  for (const name of ["sslmode", "ssl", "sslrootcert", "sslcert", "sslkey", "uselibpqcompat"]) url.searchParams.delete(name);
+  return { connectionString: url.href, ssl: { rejectUnauthorized: true } };
+}
+
 export function createPool(connectionString: string, max = 5): Pool {
-  return new Pool({ connectionString, max, connectionTimeoutMillis: 10_000, idleTimeoutMillis: 10_000 });
+  return new Pool({ ...connectionOptions(connectionString), max, connectionTimeoutMillis: 10_000, idleTimeoutMillis: 10_000 });
 }
 
 export function connect(pool: Pool) {
